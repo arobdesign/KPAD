@@ -1,0 +1,92 @@
+diff --git a/src/dki.js b/src/dki.js
+index f05667c9b..027697af4 100644
+--- a/src/dki.js
++++ b/src/dki.js
+@@ -211,6 +211,7 @@ export function districtTrees(region, tile, inside, land=()=>true) {
+ export {roofOf};
+ const joinBlocks=(a,b)=>{const out=new Int16Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
+ 
++let localFootprints;
+ export function addDistricts(region, root, world, tall, mats, {surfaces,rail,inside,onDeck,traffic,addPlaces,addWalks,sites,inLot}) {
+   // OSM riverbanks across tile boundaries. The cover raster mistakes these
+   // broad channels for ponds. Keep their surface above stream centrelines
+@@ -487,6 +488,24 @@ export function addDistricts(region, root, world, tall, mats, {surfaces,rail,ins
+   },async(entry,signal)=>{
+     // The landmarks come first: they decide which buildings of the tile stay.
+     const [tile,urbanData,villageData]=await Promise.all([loadTile(entry,signal),urbanDataFor(entry),villageDataFor(entry),loadVenues(entry),landmarksOf(entry,sites)]);
++    if (window !== parent && location.search.includes('bogor=1')) {
++      localFootprints ??= fetch('../bogor-data/indo/local.json').then(r=>r.json()).catch(e=>{
++        console.warn(e); return {};
++      });
++      const extra=(await localFootprints)[entry.id];
++      if(extra?.length){
++        const blocks=new Int16Array(tile.blocks.length+extra.length*6);
++        blocks.set(tile.blocks);
++        let at=tile.blocks.length;
++        for(const [x,y,w,d,a,h] of extra){
++          blocks.set([x-tile.x*2,y-tile.y*2,w,d,a,h],at);
++          at+=6;
++        }
++        tile.blocks=blocks;
++        tile.count=blocks.length/6;
++        document.documentElement.dataset.bogorTile=entry.id;
++      }
++    }
+     tile.urbanData=urbanData;
+     tile.villageData=villageData;
+     return tile;
+diff --git a/src/main.js b/src/main.js
+index 2a684c4fb..a4ba28edf 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -633,6 +633,12 @@ async function build() {
+     const distance = r.d ?? Math.max(r.kind==='food' ? 48 : r.kind==='fuel' ? 62 : 275, r.y * tall.scale.y * 1.75);
+     flyTo(target, Math.min(viewDistance(), distance));
+   },transit);
++  if (bogorEmbed) {
++    try {
++      const response = await fetch('../bogor-data/locations.json');
++      updateLabels.addPlaces(await response.json());
++    } catch (error) { console.warn('Label lokal tidak tersedia',error); }
++  }
+   updatePedestrians = createPedestrians(world, routes);
+   await raf();
+ 
+@@ -1510,7 +1516,17 @@ function prepareView(now,lens,reading,storm,cover=0,haze=0,flash=0) {
+ 
+ const focusAxis = new THREE.Vector3(), focusOffset = new THREE.Vector3();
+ const [bromoX,bromoZ]=mountainView('bromo');
++import { liftAt as bogorLift } from './relief.js';
++const bogorEmbed = window !== parent && location.search === '?bogor=1' && location.origin === new URL(document.referrer || location.href).origin;
+ function drawScene(now,active,height,lens) {
++  if (bogorEmbed && window.projectBogor) {
++    active.updateMatrixWorld();
++    const matrix = new THREE.Matrix4().multiplyMatrices(active.projectionMatrix, active.matrixWorldInverse);
++    window.projectBogor(height, (lon,lat) => {
++      const [x,n] = ll(lon,lat);
++      return new THREE.Vector4(x,relief.ready ? bogorLift(x,-n) : 0,-n,1).applyMatrix4(matrix);
++    });
++  }
+   // The shadow map belongs to the origin it was drawn from.
+   const at = lens?.position ?? controls.target;
+   if (originMoved(at)) renderer.shadowMap.needsUpdate = true;
+diff --git a/src/places.js b/src/places.js
+index 1c7dc4c15..877c0ddcd 100644
+--- a/src/places.js
++++ b/src/places.js
+@@ -5,6 +5,7 @@ import { clockText, serviceName } from './timetable.js';
+ import { dataUrl } from './data-base.js';
+ 
+ export const categories = {
++  road: ['Jalan','#ffdb80'], building: ['Bangunan','#91d9ff'],
+   city: ['Permukiman', '#efe8ca'],
+   office: ['Perkantoran', '#8dd8ff'], station: ['Stasiun', '#ffd478'],
+   busway: ['Halte bus', '#76def5'],
+@@ -230,6 +231,7 @@ export function createLabels(landmarks, places, wrap, filter, go, transit) {
+     const placed = [];
+     const max = Math.min(36,Math.max(8,Math.floor(w*h/39000)));
+     for (const r of candidates) {
++      if ((r.kind==='road'||r.kind==='building') && placed.some(p=>p.name===r.name)) continue;
+       if (placed.some(p=>Math.abs(p.left-r.left)<(p.width+r.width)/2+9 && Math.abs(p.top-r.top)<23*hudScale+8)) continue;
+       placed.push(r);
+       let el = shown.get(r);

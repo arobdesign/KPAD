@@ -1,0 +1,10 @@
+{
+  "name": "kpad-bogor",
+  "private": true,
+  "scripts": {
+    "setup": "sh src/setup-map.sh",
+    "build": "sh src/build.sh",
+    "start": "python3 -m http.server 8099 --bind 127.0.0.1"
+  },
+  "devDependencies": {"esbuild":"0.25.12","three":"0.180.0"}
+}

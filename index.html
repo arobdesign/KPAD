@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Kabupaten Bogor · JakSim</title>
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at center, #486d7c, #223c49);
+      color: #f0f6ed;
+      font: 14px system-ui;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+    }
+    header,
+    footer,
+    nav,
+    #info {
+      position: absolute;
+      z-index: 2;
+    }
+    header {
+      top: 4%;
+      left: 4%;
+    }
+    small {
+      letter-spacing: 3px;
+      color: #c6f137;
+    }
+    h1 {
+      font-size: clamp(25px, 4vw, 54px);
+      letter-spacing: -0.05em;
+      margin: 4px 0;
+    }
+    nav {
+      top: 5%;
+      right: 4%;
+      display: flex;
+      gap: 5px;
+    }
+    button,
+    select,
+    #info {
+      font: inherit;
+      color: inherit;
+      background: #191b1de8;
+      border: 1px solid #ffffff38;
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+    }
+    button:hover,
+    button.active {
+      background: #d0fb28;
+      color: #123;
+    }
+    footer {
+      bottom: 3%;
+      left: 4%;
+      right: 4%;
+      font-size: 12px;
+      color: #e0e4e5;
+      line-height: 1.7;
+    }
+    a {
+      color: inherit;
+    }
+    .scale {
+      width: 210px;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .scale:before {
+      content: '';
+      position: absolute;
+      width: 210px;
+      height: 6px;
+      margin-top: -6px;
+      background: linear-gradient(
+        90deg,
+        #849068,
+        #637e43,
+        #476437,
+        #6e795b,
+        #a6a799
+      );
+      border-radius: 4px;
+    }
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: #15171bd9;
+      color: white;
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 12px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .pin:after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      width: 6px;
+      height: 6px;
+      background: #c9f329;
+      border-radius: 50%;
+    }
+    #info {
+      right: 4%;
+      bottom: 10%;
+      pointer-events: none;
+    }
+    @media (max-width: 720px) {
+      nav {
+        left: 4%;
+        right: auto;
+        top: 15%;
+      }
+      button,
+      select {
+        font-size: 12px;
+        padding: 7px;
+      }
+      #info {
+        bottom: 21%;
+      }
+      .pin {
+        font-size: 10px;
+      }
+    }
+    nav {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 52%;
+      align-items: center;
+    }
+    select {
+      max-width: 265px;
+    }
+    .pin {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .pin:hover {
+      background: #c6f137;
+      color: #123;
+    }
+    #village {position:absolute;z-index:3;right:4%;top:calc(5% + 94px);width:244px}
+    @media(max-width:820px){
+      #village {left:4%;top:calc(11% + 79px);width:92%;max-width:350px}
+      body #cib {top:calc(11% + 119px)}
+    }
+    #layers {
+      position: absolute;
+      z-index: 2;
+      top: calc(5% + 51px);
+      right: 4%;
+      display: flex;
+      gap: 12px;
+      background: #131518df;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    input {
+      accent-color: #d0fb28;
+      vertical-align: middle;
+    }
+    #info,
+    header,
+    footer {
+      background: #131518d9;
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    header {
+      pointer-events: none;
+    }
+    h1 {
+      font-size: clamp(22px, 3vw, 40px);
+    }
+    footer {
+      right: auto;
+      padding-top: 15px;
+      max-width: 55%;
+    }
+    #info {
+      bottom: 4%;
+      font-size: 13px;
+    }
+    #status {
+      color: #ffd17a;
+    }
+    @media (max-width: 820px) {
+      header {
+        top: 2%;
+        padding: 4px;
+      }
+      nav {
+        top: 11%;
+        left: 4%;
+        right: 4%;
+        max-width: none;
+        justify-content: flex-start;
+      }
+      select {
+        width: calc(100% - 142px);
+      }
+      #layers {
+        top: calc(11% + 39px);
+        right: auto;
+        left: 4%;
+        font-size: 11px;
+      }
+      footer {
+        bottom: 1%;
+        max-width: 87%;
+        font-size: 10px;
+        line-height: 1.35;
+      }
+      #info {
+        bottom: 145px;
+        max-width: 85%;
+        font-size: 11px;
+      }
+      .scale {
+        display: none;
+      }
+    }
+    #info {
+      max-width: 34%;
+      line-height: 1.5;
+    }
+    .keys {
+      display: none;
+    }
+    .local .keys {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .local .scale {
+      display: none;
+    }
+    .keys span::before {
+      content: '';
+      display: inline-block;
+      background: var(--c);
+      width: 9px;
+      height: 9px;
+      margin-right: 5px;
+      border-radius: 2px;
+    }
+    @media (max-width: 820px) {
+      #info {
+        max-width: 84%;
+        bottom: 152px;
+      }
+      .keys {
+        flex-wrap: wrap;
+        gap: 5px !important;
+      }
+    }
+    #cib {
+      position: absolute;
+      z-index: 4;
+      left: 4%;
+      top: calc(4% + 100px);
+      background: #131518e8;
+      border-radius: 9px;
+      padding: 5px;
+      font-size: 13px;
+    }
+    #cib a {
+      display: inline-block;
+      padding: 7px 9px;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+    #cib a:hover,
+    #cib a.selected {
+      background: #d0fb28;
+      color: #131518;
+    }
+    .landmark {
+      z-index: 1;
+      color: #eeffac;
+      text-decoration: none;
+      font-weight: 600;
+      transform: translate(-50%, -145%);
+      box-shadow: 0 2px 8px #0005;
+    }
+    .landmark:hover {
+      color: #111;
+    }
+    @media (max-width: 820px) {
+      #cib {
+        top: calc(11% + 80px);
+        font-size: 11px;
+      }
+      #cib a {
+        padding: 6px;
+      }
+    }
+    .landmark.poi {
+      font-size: 10px;
+      max-width: 175px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: #182528de;
+      color: white;
+    }
+    .landmark.poi:hover {
+      background: #c6f137;
+      color: #111;
+    }
+    @media (min-width: 821px) {
+      body:has(#cib:not([hidden])) footer {
+        max-width: 32%;
+        font-size: 10px;
+        line-height: 1.35;
+      }
+    }
+    #boundary {display:none; position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; overflow:hidden}
+    .native .pin:not(.landmark):not([hidden]) {display:block; z-index:1}
+    #diorama {opacity:0; position:fixed; inset:0; width:100%; height:100%; border:0}
+    .native > canvas,.native .pin,.native .keys,.native .scale,.native footer .tips {display:none}
+    .native footer {padding:6px 10px; max-width:45%;font-size:10px;line-height:1.3}
+    .native #info {pointer-events:none}
+    @media(max-width:820px){.native footer {max-width:90%} .native #info {bottom:12%}}
+    </style
+  ><link rel="stylesheet" href="dock.css?v=1"/><link rel="icon" href="data:," />
+  <svg id="boundary" aria-hidden="true">
+    <defs>
+      <style>
+        #edge.chosen {stroke:#ff2424;stroke-width:3.5;animation:borderPulse 1.35s ease-in-out infinite}
+        @keyframes borderPulse {0%,100% {stroke-opacity:1} 50% {stroke-opacity:.42}}
+        @media (prefers-reduced-motion:reduce){#edge.chosen{animation:none}}
+      </style>
+      <radialGradient id="backdrop" r="70.71%">
+        <stop stop-color="#486d7c"/>
+        <stop offset="1" stop-color="#223c49"/>
+      </radialGradient>
+    </defs>
+    <path fill="url(#backdrop)" fill-rule="evenodd"/>
+    <path id="divisions" fill="none" stroke="#fff9ce" stroke-width="1.15" stroke-linejoin="round" style="filter:drop-shadow(0 1px 1px #13271b)"/>
+    <path id="edge" fill="none" stroke="#d5fb65" stroke-width="2.5" stroke-linejoin="round"/>
+    <g id="villageNames" fill="white" stroke="#10232b" stroke-width="2.8" stroke-linejoin="round" paint-order="stroke" font-family="system-ui" font-weight="600" text-anchor="middle" dominant-baseline="central"></g>
+  </svg>
+  <header>
+    <h1>Kabupaten <span>Bogor</span></h1>
+    <div><strong id="level">Kecamatan</strong></div>
+  </header>
+  <section id="dock">
+  <nav>
+    <select aria-label="Fokus wilayah">
+      <option>Seluruh wilayah</option></select
+    ><button class="active">3D</button><button>2D</button><button>Reset</button>
+  </nav>
+  <div id="cib" hidden>
+    <a href="#cibinong">Kawasan</a><a href="#cibinong/ccm">CCM</a
+    ><a href="#cibinong/pemda">Pemda</a
+    ><a href="#cibinong/pakansari">Pakansari</a>
+  </div>
+  <select id="village" aria-label="Desa atau kelurahan" hidden></select>
+  <div id="layers">
+    <label><input type="checkbox" id="roads" checked /> Jalan</label
+    ><label><input type="checkbox" id="blocks" checked /> Bangunan 3D</label
+    ><span id="status"></span>
+  </div>
+  </section>
+  <div id="info">Memuat relief…</div>
+  <footer>
+    <div class="keys">
+      <span style="--c: #a35843">Rumah / lainnya</span
+      ><span style="--c: #e0d6bc">Pertokoan</span
+      ><span style="--c: #65859e">Fasilitas umum</span
+      ><span style="--c: #a1a9b3">Gedung</span>
+    </div>
+    <div class="scale">0 m <span>1.500 m</span> 3.000 m</div>
+    <span class="tips">Geser untuk rotasi · Geser kanan untuk pindah · Gulir untuk zoom · Klik
+    jalan, bangunan, atau tanah untuk detail<br /></span>
+    <a href="https://github.com/indomap/indomap.github.io">Sumber peta 3D</a> ·
+    OpenFreeMap · ©
+    <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Tapak
+    tambahan
+    <a href="https://github.com/microsoft/GlobalMLBuildingFootprints"
+      >Microsoft</a
+    >
+    · Fasad ilustratif · Tinggi tanpa data diperkirakan<br />
+    Batas <a href="https://github.com/JfrAziz/indonesia-district/blob/master/id32_jawa_barat/id3201_bogor/id3201_bogor.geojson">HDX–BPS 2020</a> · Batas dasar via
+    <a href="https://www.geoboundaries.org/">geoBoundaries</a> 2020 ·
+    <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>
+    · Elevasi
+    <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+      >Mapzen Terrain Tiles</a
+    >
+    <span class="tips">· Relief 4×</span>
+  </footer>
+  <script type="module" src="./bogor.js?v=pilihan15"></script>
+</html>

@@ -1,0 +1,36 @@
+:root{--lime:#d6ef57;--deep:#132e2d;--panel:#fbfcf7;--well:#ecf1ea}
+body header{display:flex;align-items:center;gap:15px;left:21px;top:19px;background:none;padding:0;text-shadow:0 1px 4px #000,0 0 14px #111}
+header h1{margin:0;font:850 24px system-ui;letter-spacing:-1.35px}
+header span,#level{color:var(--lime)}
+header div{border-left:1px solid #fff6;padding-left:14px;font:12px/1.6 monospace}
+#dock,#dock nav,#dock #layers,#dock #cib{display:flex;align-items:center;gap:8px}
+#dock,#dock #cib{position:fixed;bottom:29px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid #163a3326;box-shadow:0 8px 30px #071d2340,0 2px 5px #031f2926;color:var(--deep);font:500 13px system-ui;border-radius:20px;padding:9px;z-index:5;white-space:nowrap}
+#dock nav,#dock #layers,#dock #village{position:static;max-width:none;width:auto;flex-wrap:nowrap}
+#dock #layers{background:none;padding:0 6px;gap:10px}
+#dock label{display:flex;align-items:center;gap:3px;cursor:pointer}
+#dock input{accent-color:#1a6a58}
+#dock select,#dock button,#dock #cib a{background:var(--well);color:var(--deep);border:0;border-radius:12px;padding:0 12px;height:40px;font:600 13px system-ui}
+#dock select{max-width:215px;min-width:0;text-overflow:ellipsis}
+#dock #village{max-width:206px}
+#dock button.active,#dock #cib a.selected{background:var(--deep);color:var(--lime)}
+#dock button:last-child,#dock button:hover,#dock #cib a:hover{background:var(--lime);color:var(--deep)}
+#dock #cib{top:auto;bottom:calc(100% + 9px);padding:5px;border-radius:15px}
+#dock #cib a{display:grid;place-items:center;height:31px}
+#dock [hidden],#dock #cib[hidden],#status:empty{display:none}
+#status{color:#a23522}
+body #info,body.native #info{top:20px;bottom:auto;right:80px;font-size:12px;max-width:42%}
+body footer,body.native footer,body:has(#cib:not([hidden])) footer{bottom:0;left:0;right:0;max-width:100%;font-size:9px;padding:2px 6px;text-align:center;border-radius:0}
+footer br,footer .scale,body.local footer .keys,footer .tips{display:none}
+@media(max-width:940px){
+ #dock{width:min(96%,550px);flex-wrap:wrap;justify-content:center;bottom:44px;gap:6px}
+ #dock nav{width:100%;gap:5px}
+ #dock nav select{flex:1;max-width:none}
+ #dock #village{flex:1;min-width:0}
+ #dock button,#dock select,#dock #cib a{padding:0 8px;font-size:12px;height:33px}
+ #dock #layers{font-size:11px;gap:4px;padding:0}
+ body header{left:12px;top:12px;gap:9px}
+ header h1{font-size:20px}
+ header div{font-size:11px;padding-left:9px}
+ body #info,body.native #info{top:58px;left:12px;right:auto;max-width:75%;font-size:11px;padding:5px 8px}
+ body footer,body.native footer{font-size:8px;line-height:1.2}
+}
